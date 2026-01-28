@@ -2,25 +2,133 @@
   {
     "id": 1,
     "file": "01_zundamon.wav",
-    "duration": 1.4506666666666668,
-    "frames": 53
+    "duration": 3.008,
+    "frames": 109
   },
   {
     "id": 2,
     "file": "02_metan.wav",
-    "duration": 1.1946666666666668,
-    "frames": 44
+    "duration": 2.2293333333333334,
+    "frames": 81
   },
   {
     "id": 3,
     "file": "03_zundamon.wav",
-    "duration": 3.392,
-    "frames": 123
+    "duration": 4.394666666666667,
+    "frames": 159
   },
   {
     "id": 4,
     "file": "04_metan.wav",
-    "duration": 0.8533333333333334,
-    "frames": 31
+    "duration": 1.824,
+    "frames": 66
+  },
+  {
+    "id": 5,
+    "file": "05_zundamon.wav",
+    "duration": 5.589333333333333,
+    "frames": 202
+  },
+  {
+    "id": 6,
+    "file": "06_metan.wav",
+    "duration": 1.9386666666666668,
+    "frames": 70
+  },
+  {
+    "id": 7,
+    "file": "07_zundamon.wav",
+    "duration": 3.584,
+    "frames": 130
+  },
+  {
+    "id": 8,
+    "file": "08_metan.wav",
+    "duration": 1.32,
+    "frames": 48
+  },
+  {
+    "id": 9,
+    "file": "09_zundamon.wav",
+    "duration": 2.6026666666666665,
+    "frames": 94
+  },
+  {
+    "id": 10,
+    "file": "10_metan.wav",
+    "duration": 1.7333333333333334,
+    "frames": 63
+  },
+  {
+    "id": 11,
+    "file": "11_zundamon.wav",
+    "duration": 2.517333333333333,
+    "frames": 91
+  },
+  {
+    "id": 12,
+    "file": "12_zundamon.wav",
+    "duration": 4.618666666666667,
+    "frames": 167
+  },
+  {
+    "id": 13,
+    "file": "13_metan.wav",
+    "duration": 4.16,
+    "frames": 150
+  },
+  {
+    "id": 14,
+    "file": "14_zundamon.wav",
+    "duration": 4.256,
+    "frames": 154
+  },
+  {
+    "id": 15,
+    "file": "15_zundamon.wav",
+    "duration": 4.874666666666666,
+    "frames": 176
+  },
+  {
+    "id": 16,
+    "file": "16_metan.wav",
+    "duration": 1.7226666666666666,
+    "frames": 63
+  },
+  {
+    "id": 17,
+    "file": "17_zundamon.wav",
+    "duration": 6.048,
+    "frames": 218
+  },
+  {
+    "id": 18,
+    "file": "18_metan.wav",
+    "duration": 6.088,
+    "frames": 220
+  },
+  {
+    "id": 19,
+    "file": "19_zundamon.wav",
+    "duration": 3.2746666666666666,
+    "frames": 118
+  },
+  {
+    "id": 20,
+    "file": "20_zundamon.wav",
+    "duration": 3.2746666666666666,
+    "frames": 118
+  },
+  {
+    "id": 21,
+    "file": "21_metan.wav",
+    "duration": 1.0026666666666666,
+    "frames": 37
+  },
+  {
+    "id": 22,
+    "file": "22_zundamon.wav",
+    "duration": 1.088,
+    "frames": 40
   }
 ]

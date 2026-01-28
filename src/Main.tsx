@@ -1,10 +1,11 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, Audio, Sequence, staticFile, Loop } from "remotion";
 import { loadFont } from "@remotion/google-fonts/MPLUSRounded1c";
 import { scriptData, scenes, ScriptLine, bgmConfig } from "./data/script";
-import { COLORS, VIDEO_CONFIG } from "./config";
+import { COLORS, VIDEO_CONFIG, CharacterId } from "./config";
 import { Subtitle } from "./components/Subtitle";
 import { Character } from "./components/Character";
 import { SceneVisuals } from "./components/SceneVisuals";
+import { SETTINGS } from "./settings.generated";
 
 // Google Fontsをロード
 const { fontFamily } = loadFont();
@@ -16,6 +17,14 @@ const getAdjustedFrames = (frames: number): number =>
 export const Main: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const leftCharacterId = SETTINGS.character.leftId as CharacterId;
+  const rightCharacterId = SETTINGS.character.rightId as CharacterId;
+
+  const resolveDisplayCharacterId = (id: CharacterId): CharacterId => {
+    if (id === "metan") return leftCharacterId;
+    if (id === "zundamon") return rightCharacterId;
+    return id;
+  };
 
   // 現在のセリフを計算
   let accumulatedFrames = 0;
@@ -42,6 +51,9 @@ export const Main: React.FC = () => {
   }
 
   const sceneInfo = scenes.find((s) => s.id === currentScene) || scenes[0];
+  const currentDisplayCharacter = currentLine
+    ? resolveDisplayCharacterId(currentLine.character)
+    : null;
 
   // 各セリフの開始フレームを計算
   const getLineStartFrame = (index: number): number => {
@@ -134,14 +146,14 @@ export const Main: React.FC = () => {
 
       {/* キャラクター */}
       <Character
-        characterId="metan"
-        isSpeaking={isSpeaking && currentLine?.character === "metan"}
-        emotion={currentLine?.character === "metan" ? currentLine.emotion : "normal"}
+        characterId={leftCharacterId}
+        isSpeaking={isSpeaking && currentDisplayCharacter === leftCharacterId}
+        emotion={currentDisplayCharacter === leftCharacterId ? currentLine?.emotion : "normal"}
       />
       <Character
-        characterId="zundamon"
-        isSpeaking={isSpeaking && currentLine?.character === "zundamon"}
-        emotion={currentLine?.character === "zundamon" ? currentLine.emotion : "normal"}
+        characterId={rightCharacterId}
+        isSpeaking={isSpeaking && currentDisplayCharacter === rightCharacterId}
+        emotion={currentDisplayCharacter === rightCharacterId ? currentLine?.emotion : "normal"}
       />
 
       {/* 字幕 */}
@@ -153,7 +165,7 @@ export const Main: React.FC = () => {
         >
           <Subtitle
             text={currentLine.displayText ?? currentLine.text}
-            character={currentLine.character}
+            character={currentDisplayCharacter ?? currentLine.character}
           />
         </Sequence>
       )}

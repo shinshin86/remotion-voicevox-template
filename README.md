@@ -155,7 +155,9 @@ public/images/
 │   ├── mouth_close.png  # 口閉じ（必須）
 │   ├── happy_open.png   # 表情差分（任意）
 │   └── ...
-└── metan/
+├── metan/
+│   └── ...
+└── miko/
     └── ...
 ```
 
@@ -176,11 +178,77 @@ font:
 character:
   height: 367
   useImages: true
+  leftId: "metan"
+  rightId: "zundamon"
 
 colors:
   zundamon: "#228B22"
   metan: "#FF1493"
+  miko: "#FF1493"
 ```
+
+## 音声エンジン設定
+
+キャラクターごとの音声は `voice-settings.yaml` で設定します（AITuber OnAir Voice 連携）。
+
+```yaml
+defaults:
+  voicevoxApiUrl: "http://localhost:50021"
+  voicepeakApiUrl: "http://localhost:20202"
+
+characters:
+  zundamon:
+    engineType: "voicevox"
+    speaker: "3"
+  metan:
+    engineType: "voicevox"
+    speaker: "2"
+  miko:
+    engineType: "voicepeak"
+    speaker: "f1"
+    # apiKey: "YOUR_API_KEY"
+    # apiKeyEnv: "VOICE_API_KEY"
+```
+
+`video-settings.yaml` の `character.leftId` / `rightId` を切り替えると、
+表示キャラクターに合わせて音声生成も切り替わります。
+
+### 重要: 音声ファイル名について（現状仕様）
+
+- 音声ファイル名は **`src/data/script.ts` の `voiceFile` がそのまま使われます**
+- そのため、表示キャラを切り替えても **ファイル名は変わりません**
+  - 例: 表示は `miko` でも、`02_metan.wav` というファイル名で生成されます
+
+混乱を避けるため、**当面はこの仕様（固定ファイル名）を維持**します。  
+ファイル名をキャラ名に合わせたい場合は、`voiceFile` の命名ルールと再生ロジックを
+合わせて変更する必要があります。
+
+### AITuber OnAir Voice の使い方
+
+- `engineType` と `speaker` をキャラクターごとに設定します
+- APIキーが必要なエンジンは `apiKey` または `apiKeyEnv` を指定します（ローカルサーバーは不要）
+- ローカル型エンジンは `defaults` のURLを調整します
+
+音声生成は `npm run voices` を実行します。  
+※ 対象エンジン（VOICEVOX/VOICEPEAK など）は事前に起動してください。
+
+### 他の声を使いたい場合（例）
+
+1. `voice-settings.yaml` の該当キャラに `engineType` / `speaker` を設定  
+2. 必要なら `apiKey` または `apiKeyEnv` を設定  
+3. `npm run voices` で音声ファイルを再生成
+
+### キャラクターを追加する手順
+
+1. 画像を配置: `public/images/{characterId}/mouth_open.png` と `mouth_close.png`
+2. `src/config.ts` にキャラクター定義を追加
+   - `CharacterId` にID追加
+   - `DEFAULT_CHARACTERS` に追加（位置・色・画像パス）
+3. `video-settings.yaml` に色を追加
+4. `voice-settings.yaml` に音声設定を追加
+5. セリフで使うなら `src/data/script.ts` の `character` に新IDを指定
+
+表示だけ切り替えたい場合は `video-settings.yaml` の `leftId/rightId` を変更するだけでOKです。
 
 ---
 

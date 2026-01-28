@@ -23,7 +23,7 @@ font:
   color: "#ffffff"
 
   # アウトラインの色
-  # "character": キャラクターごとの色（colors.zundamon / colors.metan）を使用
+  # "character": キャラクターごとの色（colors.zundamon / colors.metan / colors.miko）を使用
   # または直接色コードを指定
   outlineColor: "character"
   innerOutlineColor: "none"
@@ -65,6 +65,11 @@ character:
   # 例: "/path/to/shared/characters" → 共有フォルダを参照
   imagesBasePath: "images"
 
+  # 表示するキャラクターID（セリフの役割に紐づく）
+  # leftId: "metan" を "miko" に変えると、めたんのセリフをmikoで表示できます
+  leftId: "miko"
+  rightId: "zundamon"
+
 # -------------------------------------------
 # コンテンツエリア設定
 # -------------------------------------------
@@ -100,3 +105,4 @@ colors:
   text: "#ffffff"          # 白文字
   zundamon: "#228B22"      # フォレストグリーン（暗め）
   metan: "#FF1493"         # ディープピンク
+  miko: "#FF1493"          # ディープピンク

@@ -19,11 +19,12 @@ export const COLORS = {
   error: "#ef4444",
   pink: "#ec4899",
   zundamon: "#228B22",        // フォレストグリーン（暗め）
-  metan: "#FF1493",           // ディープピンク
+  metan: "#FF1493",          // ディープピンク
+  miko: "#FF1493",           // ディープピンク
 };
 
 // キャラクター定義
-export type CharacterId = "zundamon" | "metan";
+export type CharacterId = "zundamon" | "metan" | "miko";
 
 export interface CharacterConfig {
   id: CharacterId;
@@ -40,7 +41,7 @@ export interface CharacterConfig {
 }
 
 // デフォルトキャラクター設定
-// めたん: 左下、ずんだもん: 右下
+// めたん/ miko: 左下、ずんだもん: 右下
 export const DEFAULT_CHARACTERS: CharacterConfig[] = [
   {
     id: "metan",
@@ -51,6 +52,18 @@ export const DEFAULT_CHARACTERS: CharacterConfig[] = [
     images: {
       mouthOpen: "images/metan/mouth_open.png",
       mouthClose: "images/metan/mouth_close.png",
+    },
+    flipX: true, // 元画像が左向きなので右向きに反転
+  },
+  {
+    id: "miko",
+    name: "miko",
+    voicevoxSpeakerId: 2,
+    position: "left",
+    color: COLORS.miko,
+    images: {
+      mouthOpen: "images/miko/mouth_open.png",
+      mouthClose: "images/miko/mouth_close.png",
     },
     flipX: true, // 元画像が左向きなので右向きに反転
   },
@@ -72,6 +85,7 @@ export const DEFAULT_CHARACTERS: CharacterConfig[] = [
 export const characterSpeakerMap: Record<CharacterId, number> = {
   zundamon: 3,
   metan: 2,
+  miko: 2,
 };
 
 // シーン背景タイプ

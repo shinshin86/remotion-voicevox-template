@@ -5,12 +5,13 @@
   "scripts": {
     "start": "npm run sync-settings && remotion studio src/index.ts",
     "build": "npm run sync-settings && remotion render src/index.ts Main out/video.mp4",
-    "voices": "npx ts-node scripts/generate-voices.ts",
+    "voices": "npx tsx scripts/generate-voices.ts",
     "preview": "npm run sync-settings && remotion preview src/index.ts",
-    "sync-settings": "npx ts-node scripts/sync-settings.ts",
-    "init": "npx ts-node scripts/init-project.ts"
+    "sync-settings": "npx tsx scripts/sync-settings.ts",
+    "init": "npx tsx scripts/init-project.ts"
   },
   "dependencies": {
+    "@aituber-onair/voice": "^0.7.0",
     "@remotion/bundler": "^4.0.0",
     "@remotion/cli": "^4.0.0",
     "@remotion/google-fonts": "^4.0.409",
@@ -24,7 +25,7 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/react": "^18.2.0",
-    "ts-node": "^10.9.0",
+    "tsx": "^4.0.0",
     "typescript": "^5.0.0"
   }
 }

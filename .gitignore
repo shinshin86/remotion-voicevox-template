@@ -1,0 +1,12 @@
+# node_modules
+node_modules/
+
+# mac
+.DS_Store
+
+# 生成音声ファイル
+/public/voices/*.wav
+/public/voices/durations.json
+
+# 生成動画ファイル
+out/

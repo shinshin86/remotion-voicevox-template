@@ -1,0 +1,28 @@
+# ===========================================
+# 音声エンジン設定（キャラクター別）
+# ===========================================
+
+# 共通設定（必要に応じて）
+defaults:
+  # VOICEVOXのローカルAPI
+  voicevoxApiUrl: "http://localhost:50021"
+  # VOICEPEAKのローカルAPI
+  voicepeakApiUrl: "http://localhost:20202"
+
+# キャラクターごとの音声設定
+characters:
+  zundamon:
+    engineType: "voicevox"
+    speaker: "3"
+
+  metan:
+    engineType: "voicevox"
+    speaker: "2"
+
+  miko:
+    engineType: "voicepeak"
+    speaker: "f1"
+
+    # APIキーが必要なエンジンの場合のみ指定
+    # apiKey: "YOUR_API_KEY"
+    # apiKeyEnv: "VOICE_API_KEY"

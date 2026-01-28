@@ -21,7 +21,9 @@ export const SETTINGS = {
   "character": {
     "height": 275,
     "useImages": true,
-    "imagesBasePath": "images"
+    "imagesBasePath": "images",
+    "leftId": "miko",
+    "rightId": "zundamon"
   },
   "content": {
     "topPadding": 0,
@@ -38,13 +40,18 @@ export const SETTINGS = {
     "background": "#ffffff",
     "text": "#ffffff",
     "zundamon": "#228B22",
-    "metan": "#FF1493"
+    "metan": "#FF1493",
+    "miko": "#FF1493"
   }
 } as const;
 
 // キャラクターごとの利用可能な画像ファイル
 export const AVAILABLE_IMAGES: Record<string, string[]> = {
   "metan": [
+    "mouth_close.png",
+    "mouth_open.png"
+  ],
+  "miko": [
     "mouth_close.png",
     "mouth_open.png"
   ],

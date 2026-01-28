@@ -1,31 +1,24 @@
 #!/usr/bin/env npx ts-node
 
 /**
- * VOICEVOX音声一括生成スクリプト
+ * 音声一括生成スクリプト（@aituber-onair/voice対応）
  *
  * 使用方法:
  *   npx ts-node scripts/generate-voices.ts
- *
- * 前提条件:
- *   - VOICEVOXがlocalhost:50021で起動していること
  */
 
 import * as fs from "fs";
 import * as path from "path";
 import { execSync } from "child_process";
+import * as yaml from "yaml";
+import { VoiceEngineAdapter } from "@aituber-onair/voice";
 
 const ROOT_DIR = process.cwd();
 
-// 設定読み込み
-const CONFIG_PATH = path.join(ROOT_DIR, "src/config.ts");
 const SCRIPT_PATH = path.join(ROOT_DIR, "src/data/script.ts");
 const OUTPUT_DIR = path.join(ROOT_DIR, "public/voices");
-
-interface VoiceGenerationConfig {
-  host: string;
-  playbackRate: number;
-  fps: number;
-}
+const VOICE_SETTINGS_PATH = path.join(ROOT_DIR, "voice-settings.yaml");
+const VIDEO_SETTINGS_PATH = path.join(ROOT_DIR, "video-settings.yaml");
 
 interface ScriptLine {
   id: number;
@@ -34,58 +27,62 @@ interface ScriptLine {
   voiceFile: string;
 }
 
-interface CharacterConfig {
-  id: string;
-  voicevoxSpeakerId: number;
+interface VoiceCharacterConfig {
+  engineType: string;
+  speaker: string;
+  apiKey?: string;
+  apiKeyEnv?: string;
+  [key: string]: unknown;
 }
 
-// VOICEVOXが起動しているか確認
-async function checkVoicevox(host: string): Promise<boolean> {
-  try {
-    const response = await fetch(`${host}/version`);
-    if (response.ok) {
-      const version = await response.text();
-      console.log(`VOICEVOX version: ${version}`);
-      return true;
-    }
-  } catch (e) {
-    console.error("VOICEVOXに接続できません。VOICEVOXを起動してください。");
-  }
-  return false;
+interface VoiceSettingsFile {
+  defaults?: Record<string, unknown>;
+  characters: Record<string, VoiceCharacterConfig>;
 }
 
-// 音声クエリを取得
-async function getAudioQuery(
-  host: string,
-  text: string,
-  speakerId: number
-): Promise<any> {
-  const encodedText = encodeURIComponent(text);
-  const response = await fetch(
-    `${host}/audio_query?speaker=${speakerId}&text=${encodedText}`,
-    { method: "POST" }
-  );
-  if (!response.ok) {
-    throw new Error(`audio_query failed: ${response.statusText}`);
-  }
-  return response.json();
+interface VideoSettingsFile {
+  character?: {
+    leftId?: string;
+    rightId?: string;
+  };
+  video?: {
+    fps?: number;
+    playbackRate?: number;
+  };
 }
 
-// 音声を合成
-async function synthesize(
-  host: string,
-  query: any,
-  speakerId: number
-): Promise<ArrayBuffer> {
-  const response = await fetch(`${host}/synthesis?speaker=${speakerId}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(query),
-  });
-  if (!response.ok) {
-    throw new Error(`synthesis failed: ${response.statusText}`);
-  }
-  return response.arrayBuffer();
+type VoiceServiceOptions = Record<string, unknown>;
+
+function readYaml<T>(filePath: string): T {
+  const content = fs.readFileSync(filePath, "utf-8");
+  return yaml.parse(content) as T;
+}
+
+function resolveDisplayCharacterId(
+  roleId: string,
+  displayMap: { leftId: string; rightId: string }
+): string {
+  if (roleId === "metan") return displayMap.leftId;
+  if (roleId === "zundamon") return displayMap.rightId;
+  return roleId;
+}
+
+function buildVoiceOptions(
+  defaults: Record<string, unknown> | undefined,
+  config: VoiceCharacterConfig
+): VoiceServiceOptions {
+  const merged: Record<string, unknown> = { ...(defaults ?? {}), ...config };
+  const apiKeyEnv = merged.apiKeyEnv as string | undefined;
+  const apiKey =
+    (merged.apiKey as string | undefined) ??
+    (apiKeyEnv ? process.env[apiKeyEnv] : undefined);
+
+  const { apiKeyEnv: _ignored, ...rest } = merged;
+
+  return {
+    ...(rest as VoiceServiceOptions),
+    ...(apiKey ? { apiKey } : {}),
+  };
 }
 
 // WAVファイルの長さを取得（秒）
@@ -102,14 +99,42 @@ function getWavDuration(filePath: string): number {
   }
 }
 
+async function synthesizeToBuffer(
+  options: VoiceServiceOptions,
+  text: string
+): Promise<ArrayBuffer> {
+  return new Promise<ArrayBuffer>((resolve, reject) => {
+    const adapter = new VoiceEngineAdapter({
+      ...options,
+      onPlay: async (audioBuffer) => {
+        resolve(audioBuffer);
+      },
+    });
+
+    adapter.speak({ text }).catch(reject);
+  });
+}
+
 // メイン処理
 async function main() {
-  const host = "http://localhost:50021";
-  const fps = 30;
-  const playbackRate = 1.2;
+  if (!fs.existsSync(VOICE_SETTINGS_PATH)) {
+    console.error("voice-settings.yaml が見つかりません。");
+    process.exit(1);
+  }
 
-  // VOICEVOX確認
-  if (!(await checkVoicevox(host))) {
+  const voiceSettings = readYaml<VoiceSettingsFile>(VOICE_SETTINGS_PATH);
+  const videoSettings = readYaml<VideoSettingsFile>(VIDEO_SETTINGS_PATH);
+
+  const fps = videoSettings.video?.fps ?? 30;
+  const playbackRate = videoSettings.video?.playbackRate ?? 1.2;
+
+  const displayMap = {
+    leftId: videoSettings.character?.leftId ?? "metan",
+    rightId: videoSettings.character?.rightId ?? "zundamon",
+  };
+
+  if (!voiceSettings.characters || Object.keys(voiceSettings.characters).length === 0) {
+    console.error("voice-settings.yaml に characters がありません。");
     process.exit(1);
   }
 
@@ -118,26 +143,15 @@ async function main() {
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   }
 
-  // スクリプトデータを動的に読み込み
-  // Note: 実際の実装ではesbuildなどでビルドしてから読み込む
+  // script.tsを読み込んで簡易パース
   console.log("スクリプトデータを読み込んでいます...");
-
-  // ここでは例としてハードコードされたデータを使用
-  // 実際にはscript.tsをパースして使用
   const scriptData: ScriptLine[] = [];
-  const characters: Map<string, number> = new Map([
-    ["zundamon", 3],
-    ["metan", 2],
-  ]);
-
-  // script.tsを読み込んでパース
   const scriptContent = fs.readFileSync(SCRIPT_PATH, "utf-8");
   const scriptDataMatch = scriptContent.match(
     /export const scriptData[^=]*=\s*\[([\s\S]*?)\];/
   );
 
   if (scriptDataMatch) {
-    // 簡易パース（本番ではAST解析を使用）
     const dataStr = scriptDataMatch[1];
     const lineMatches = dataStr.matchAll(
       /\{\s*id:\s*(\d+),\s*character:\s*"([^"]+)",\s*text:\s*"([^"]+)"[^}]*voiceFile:\s*"([^"]+)"/g
@@ -158,33 +172,25 @@ async function main() {
   const durations: { id: number; file: string; duration: number; frames: number }[] = [];
 
   for (const line of scriptData) {
-    const speakerId = characters.get(line.character);
-    if (speakerId === undefined) {
-      console.error(`Unknown character: ${line.character}`);
+    const displayCharacter = resolveDisplayCharacterId(line.character, displayMap);
+    const charConfig = voiceSettings.characters[displayCharacter];
+
+    if (!charConfig) {
+      console.error(`voice-settings.yaml に設定がないキャラクター: ${displayCharacter}`);
       continue;
     }
 
+    const options = buildVoiceOptions(voiceSettings.defaults, charConfig);
     const outputPath = path.join(OUTPUT_DIR, line.voiceFile);
 
-    // 既存ファイルがあればスキップ（オプション）
-    // if (fs.existsSync(outputPath)) {
-    //   console.log(`Skip: ${line.voiceFile} (already exists)`);
-    //   continue;
-    // }
-
     try {
-      console.log(`Generating: ${line.voiceFile} - "${line.text.substring(0, 30)}..."`);
+      console.log(
+        `Generating: ${line.voiceFile} [${displayCharacter}/${options.engineType}]`
+      );
 
-      // 音声クエリ取得
-      const query = await getAudioQuery(host, line.text, speakerId);
-
-      // 音声合成
-      const audio = await synthesize(host, query, speakerId);
-
-      // ファイル保存
+      const audio = await synthesizeToBuffer(options, line.text);
       fs.writeFileSync(outputPath, Buffer.from(audio));
 
-      // 長さを取得してフレーム数を計算
       const duration = getWavDuration(outputPath);
       const frames = Math.ceil(duration * fps * playbackRate);
 
@@ -196,18 +202,15 @@ async function main() {
       });
 
       console.log(`  -> ${duration.toFixed(2)}s, ${frames} frames`);
-
     } catch (e) {
       console.error(`Error generating ${line.voiceFile}:`, e);
     }
   }
 
-  // 結果をJSONで保存
   const resultPath = path.join(OUTPUT_DIR, "durations.json");
   fs.writeFileSync(resultPath, JSON.stringify(durations, null, 2));
   console.log(`\nDuration data saved to: ${resultPath}`);
 
-  // script.ts更新用のコードを出力
   console.log("\n=== script.ts更新用 ===");
   for (const d of durations) {
     console.log(`ID ${d.id}: durationInFrames: ${d.frames}, // ${d.duration.toFixed(2)}s`);

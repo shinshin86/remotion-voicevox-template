@@ -33,6 +33,8 @@ interface VideoSettings {
     height: number;
     useImages: boolean;
     imagesBasePath: string;
+    leftId: string;
+    rightId: string;
   };
   content: {
     topPadding: number;
@@ -50,6 +52,7 @@ interface VideoSettings {
     text: string;
     zundamon: string;
     metan: string;
+    miko: string;
   };
 }
 
